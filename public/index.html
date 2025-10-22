@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webhook to Discord Service</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔗 Webhook to Discord Service</h1>
+            <p class="subtitle">Gestiona webhooks y reenvía mensajes a Discord</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="webhooks">Webhooks</button>
+            <button class="tab-btn" data-tab="failed">Mensajes Fallidos</button>
+        </nav>
+
+        <!-- Tab: Webhooks -->
+        <div id="webhooks-tab" class="tab-content active">
+            <div class="actions">
+                <button id="create-webhook-btn" class="btn btn-primary">+ Crear Webhook</button>
+                <button id="refresh-webhooks-btn" class="btn btn-secondary">🔄 Actualizar</button>
+            </div>
+
+            <div id="webhooks-list" class="webhooks-list">
+                <div class="loading">Cargando webhooks...</div>
+            </div>
+        </div>
+
+        <!-- Tab: Failed Forwards -->
+        <div id="failed-tab" class="tab-content">
+            <div class="actions">
+                <button id="refresh-failed-btn" class="btn btn-secondary">🔄 Actualizar</button>
+            </div>
+
+            <div id="failed-list" class="failed-list">
+                <div class="loading">Cargando mensajes fallidos...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Crear/Editar Webhook -->
+    <div id="webhook-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Crear Webhook</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="webhook-form">
+                    <div class="form-group">
+                        <label for="webhook-name">Nombre del Webhook</label>
+                        <input type="text" id="webhook-name" required placeholder="Ej: Confirmación de Registro">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="discord-url">URL del Webhook de Discord</label>
+                        <input type="url" id="discord-url" required placeholder="https://discord.com/api/webhooks/...">
+                        <button type="button" id="test-discord-btn" class="btn btn-small">Probar</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Configuración de Máscaras (JSONPath)</label>
+                        <button type="button" id="load-example-btn" class="btn btn-small">Cargar Ejemplo</button>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mask-title">Título</label>
+                            <input type="text" id="mask-title" placeholder="$.event.type">
+                        </div>
+                        <div class="form-group">
+                            <label for="mask-color">Color (decimal)</label>
+                            <input type="number" id="mask-color" placeholder="3447003">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mask-description">Descripción</label>
+                        <input type="text" id="mask-description" placeholder="$.message.body">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mask-footer">Footer (opcional)</label>
+                        <input type="text" id="mask-footer" placeholder="Webhook Service">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Campos Personalizados</label>
+                        <div id="fields-container"></div>
+                        <button type="button" id="add-field-btn" class="btn btn-small">+ Agregar Campo</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Probar Máscaras</label>
+                        <textarea id="test-payload" rows="6" placeholder='{"event": {"type": "Test"}, "message": {"body": "Mensaje de prueba"}}'></textarea>
+                        <button type="button" id="test-masks-btn" class="btn btn-small">Probar Transformación</button>
+                        <div id="test-result" class="test-result"></div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <button type="button" class="btn btn-secondary cancel-btn">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Ver Mensajes -->
+    <div id="messages-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="messages-modal-title">Mensajes Recibidos</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="messages-list" class="messages-list">
+                    <div class="loading">Cargando mensajes...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Ver Detalles de Mensaje Fallido -->
+    <div id="failed-detail-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>Detalles del Mensaje Fallido</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="failed-detail-content"></div>
+                <div class="form-actions">
+                    <button id="retry-failed-btn" class="btn btn-primary">Reintentar</button>
+                    <button id="delete-failed-btn" class="btn btn-danger">Eliminar</button>
+                    <button class="btn btn-secondary cancel-btn">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
